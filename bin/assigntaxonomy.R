@@ -42,14 +42,20 @@ taxonomy_string <- apply(asv_tax_df, 1, function(x) {
     paste(paste0(prefixes[1:length(x)], x), collapse = ";")
 })
 
-# extract bootstrap confidence - take minimum across ranks
-confidence_df <- apply(tax_info$boot, 1, function(x) min(x, na.rm = TRUE))
+# Collapse bootstrap confidences into a semicolon-separated string,
+# keeping only the ranks that appear in the taxonomy string
+confidence_string <- sapply(seq_len(nrow(asv_tax_df)), function(i) {
+    tax  <- unlist(asv_tax_df[i, ])
+    boot <- tax_info$boot[i, ]
+    keep <- !is.na(tax) & tax != "unassigned"
+    paste(boot[keep], collapse = ";")
+})
 
 # Build final dataframe
 asv_tax_conf_df <- data.frame(
     SeqID      = names(dna),
     Taxonomy   = taxonomy_string,
-    Confidence = confidence_df,
+    Confidence = confidence_string,
     stringsAsFactors = FALSE
 )
 
