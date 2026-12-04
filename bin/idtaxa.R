@@ -50,10 +50,17 @@ asv_tax_df$Taxonomy <- apply(asv_tax_df[, rank_cols, drop = FALSE], 1, function(
     paste(paste0(prefixes[seq_along(keep)], keep), collapse = ";")
 })
 
-confidence_df <- sapply(tax_info, function(x) min(x$confidence))
+# Collapse bootstrap confidences into a semicolon-separated string,
+# keeping only the ranks that appear in the taxonomy string
+confidence_string <- sapply(seq_len(nrow(asv_tax_df)), function(i) {
+    tax  <- unlist(asv_tax_df[i, ])
+    boot <- tax_info$boot[i, ]
+    keep <- !is.na(tax) & tax != "unassigned"
+    paste(boot[keep], collapse = ";")
+})
 
 asv_tax_conf_df <- asv_tax_df
-asv_tax_conf_df$Confidence <- confidence_df
+asv_tax_conf_df$Confidence <- confidence_string
 
 write.table(asv_tax_df,      file = out_taxa_tsv,
             sep = "\t", row.names = FALSE, quote = FALSE)
